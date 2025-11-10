@@ -1,0 +1,61 @@
+echo "# Bigdata_Tarea4_vut" >> README.md 
+git init 
+git add README.md 
+git commit -m "primer commit" 
+git branch -M main 
+git remote add origin https://github.com/valentinausechetriana-cloud/Bigdata_Tarea4_vut.git
+ git push -u origin main
+{ REGIÓN: "Bogotá - Cundinamarca" }
+{'MACROSECTOR': 'MINERO'}
+{'NIT': '899,999,068'}
+{'MACROSECTOR': 'MANUFACTURA', 'REGIÓN': 'Costa Atlántica'}
+{'CIIU': {$gt: '1000'}}
+{$set: {'SUPERVISOR': 'NUEVA_SUPERINTENDENCIA'}}
+{$set: {'MACROSECTOR': 'TECNOLOGIA', 'REGIÓN': 'Pacífica'}}
+{ MACROSECTOR: "TECNOLOGIA" }
+{'MACROSECTOR': {$eq: 'TECNOLOGIA'}}
+{'MACROSECTOR': 'TECNOLOGIA','REGIÓN': 'Pacífica'}
+{'SUPERVISOR': {$exists: true}}
+{
+  'CIUDAD_DOMICILIO': {
+    $nin: ['BOGOTA D.C.-BOGOTA D.C.', 'CARTAGENA-BOLIVAR']
+  }
+}
+{
+  _id: '$MACROSECTOR',
+  total: {$sum: 1}
+}
+{
+  MACROSECTOR: 'TECNOLOGIA'
+}
+{
+  activos_numero: {$toDouble: '$activos_limpio'}
+}
+{
+  pasivos_numero: {$toDouble: '$pasivos_limpio'}
+}
+{
+  _id: '$MACROSECTOR',
+  promedio_ciiu: {$avg: '$ciiu_numero'},
+  total_empresas: {$sum: 1}
+}
+{
+  activos_numero: {$toDouble: '$activos_limpio'}
+}
+{
+  _id: '$CIUDAD_DOMICILIO',
+  suma_activos: {$sum: '$activos_num'},
+  promedio_activos: {$avg: '$activos_num'},
+  promedio_ciiu: {$avg: '$ciiu_num'},
+  total_empresas: {$sum: 1}
+}
+
+
+
+
+
+
+
+
+
+
