@@ -50,8 +50,185 @@ git remote add origin https://github.com/valentinausechetriana-cloud/Bigdata_Tar
   total_empresas: {$sum: 1}
 }
 
+Colección: Empresas
+
+[
+  {
+    "NIT": "899,999,068",
+    "RAZÓN_SOCIAL": "ECOPETROL S.A.",
+    "SUPERVISOR": "SUPERFINANCIERA",
+    "REGIÓN": "Bogotá - Cundinamarca",
+    "DEPARTAMENTO_DOMICILIO": "BOGOTA D.C.",
+    "CIUDAD_DOMICILIO": "BOGOTA D.C.-BOGOTA D.C.",
+    "CIIU": "610",
+    "MACROSECTOR": "MINERO",
+    "Año_de_Corte": 2022
+  },
+  {
+    "NIT": "900,112,515",
+    "RAZÓN_SOCIAL": "REFINERIA DE CARTAGENA S.A.S",
+    "SUPERVISOR": "SUPERSOCIEDADES",
+    "REGIÓN": "Costa Atlántica",
+    "DEPARTAMENTO_DOMICILIO": "BOLIVAR",
+    "CIUDAD_DOMICILIO": "CARTAGENA-BOLIVAR",
+    "CIIU": "1921",
+    "MACROSECTOR": "MANUFACTURA",
+    "Año_de_Corte": 2022
+  }
+]
 
 
+
+2. Colección: Finanzas
+[
+  {
+    "NIT": "899,999,068",
+    "INGRESOS_OPERACIONALES": 144.82,
+    "GANANCIA_(PÉRDIDA)": 33.41,
+    "TOTAL_ACTIVOS": 216.85,
+    "TOTAL_PASIVOS": 125.81,
+    "TOTAL_PATRIMONIO": 91.03
+  },
+  {
+    "NIT": "900,112,515",
+    "INGRESOS_OPERACIONALES": 27.86,
+    "GANANCIA_(PÉRDIDA)": 2.19,
+    "TOTAL_ACTIVOS": 42.84,
+    "TOTAL_PASIVOS": 16.48,
+    "TOTAL_PATRIMONIO": 26.36
+  }
+]
+
+
+ Colección: Sectores
+
+[
+  {
+    "MACROSECTOR": "MINERO",
+    "Descripción": "Empresas dedicadas a la extracción y procesamiento de minerales",
+    "Cantidad_Empresas": 120
+  },
+  {
+    "MACROSECTOR": "MANUFACTURA",
+    "Descripción": "Empresas dedicadas a la producción industrial",
+    "Cantidad_Empresas": 300
+  }
+]
+
+ Colección: Regiones
+[
+  {
+    "REGIÓN": "Bogotá - Cundinamarca",
+    "Departamentos": ["BOGOTA D.C.", "CUNDINAMARCA"],
+    "Cantidad_Empresas": 2500
+  },
+  {
+    "REGIÓN": "Costa Atlántica",
+    "Departamentos": ["BOLIVAR", "ATLANTICO"],
+    "Cantidad_Empresas": 1800
+  }
+]
+
+. Colección: Supervisores
+[
+  {
+    "SUPERVISOR": "SUPERFINANCIERA",
+    "Tipo": "Entidad de control financiero",
+    "Cantidad_Empresas": 1500
+  },
+  {
+    "SUPERVISOR": "SUPERSOCIEDADES",
+    "Tipo": "Entidad de control societario",
+    "Cantidad_Empresas": 2000
+  }
+]
+
+6. Colección: Indicadores
+
+[
+  {
+    "NIT": "899,999,068",
+    "CIIU": "610",
+    "Clasificación": "Alta",
+    "Promedio_Activos": 200.00,
+    "Promedio_Ingresos": 140.00
+  },
+  {
+    "NIT": "900,112,515",
+    "CIIU": "1921",
+    "Clasificación": "Media",
+    "Promedio_Activos": 50.00,
+    "Promedio_Ingresos": 30.00
+  }
+]
+
+
+Eliminación por NIT
+db.Empresas.deleteOne({ NIT: "899,999,068" })
+
+
+Eliminación por REGIÓN
+
+
+db.Regiones.deleteOne({ REGIÓN: "Bogotá - Cundinamarca" })
+
+
+db.Regiones.deleteMany({ REGIÓN: "Costa Atlántica" })
+
+
+
+Consultas con Filtros Básicos
+
+// Filtrar empresas por REGIÓN
+db.Empresas.find({ REGIÓN: "Bogotá - Cundinamarca" })
+
+// Filtrar empresas por MACROSECTOR
+db.Empresas.find({ MACROSECTOR: "MINERO" })
+
+// Filtrar empresas por NIT específico
+db.Empresas.find({ NIT: "899,999,068" })
+
+// Filtrar empresas por múltiples condiciones (AND implícito)
+db.Empresas.find({ MACROSECTOR: "MANUFACTURA", REGIÓN: "Costa Atlántica" })
+
+
+
+
+. Contar empresas por MACROSECTOR
+db.Empresas.aggregate([
+  { $group: { _id: "$MACROSECTOR", totalEmpresas: { $sum: 1 } } }
+])
+
+
+consultas básicas sumar - total de activosor macrosector
+db.Finanzas.aggregate([
+  { $group: { _id: "$MACROSECTOR", sumaActivos: { $sum: "$TOTAL_ACTIVOS" } } }
+])
+
+
+. consultas básicas sumar - total pasivos por región
+
+db.Finanzas.aggregate([
+  { $group: { _id: "$REGIÓN", sumaPasivos: { $sum: "$TOTAL_PASIVOS" } } }
+])
+
+
+consultas básicas promediar - promedio de ciiu por macrosector
+
+db.Finanzas.aggregate([
+  { $group: { _id: "$MACROSECTOR", promedioIngresos: { $avg: "$INGRESOS_OPERACIONALES" } } }
+])
+
+SUMA Y PROMEDIO por REGIÓN - ciudad domicilio
+db.Finanzas.aggregate([
+  { $group: {
+      _id: "$CIUDAD_DOMICILIO",
+      sumaActivos: { $sum: "$TOTAL_ACTIVOS" },
+      promedioActivos: { $avg: "$TOTAL_ACTIVOS" },
+      promedioIngresos: { $avg: "$INGRESOS_OPERACIONALES" },
+      totalEmpresas: { $sum: 1 }
+  } }
+])
 
 
 
