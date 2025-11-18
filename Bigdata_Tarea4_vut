@@ -1,47 +1,93 @@
-echo "# Bigdata_Tarea4_vut" >> README.md 
-git init 
-git add README.md 
-git commit -m "primer commit" 
-git branch -M main 
-git remote add origin https://github.com/valentinausechetriana-cloud/Bigdata_Tarea4_vut.git
- git push -u origin main
+1. SELECCIÓN (find)
 { REGIÓN: "Bogotá - Cundinamarca" }
 {'MACROSECTOR': 'MINERO'}
 {'NIT': '899,999,068'}
 {'MACROSECTOR': 'MANUFACTURA', 'REGIÓN': 'Costa Atlántica'}
 {'CIIU': {$gt: '1000'}}
+
+2. ACTUALIZACIÓN
 {$set: {'SUPERVISOR': 'NUEVA_SUPERINTENDENCIA'}}
 {$set: {'MACROSECTOR': 'TECNOLOGIA', 'REGIÓN': 'Pacífica'}}
+
+
+3. ELIMINACIÓN 
 { MACROSECTOR: "TECNOLOGIA" }
+
+
+
+Consultas con Filtros y Operadores en MongoDB
+
+1. OPERADORES DE COMPARACIÓN
+
 {'MACROSECTOR': {$eq: 'TECNOLOGIA'}}
+
+2. OPERADORES LÓGICOS
 {'MACROSECTOR': 'TECNOLOGIA','REGIÓN': 'Pacífica'}
+
+3. OPERADORES DE ELEMENTO
+
 {'SUPERVISOR': {$exists: true}}
+
+4.OPERADORES DE EVALUACIÓN
+{'CIIU': {$mod: [2, 0]}}
+
+5. CONSULTAS COMBINADAS AVANZADAS
 {
   'CIUDAD_DOMICILIO': {
     $nin: ['BOGOTA D.C.-BOGOTA D.C.', 'CARTAGENA-BOLIVAR']
   }
 }
+
+
+
+
+CONSULTAS DE AGREGACIÓN PARA CALCULAR ESTADÍSTICAS (CONTAR, SUMAR, PROMEDIAR, ETC.).
+
+Contar empresas por MACROSECTOR
+
+Stage 1: Selecciona $group
 {
   _id: '$MACROSECTOR',
   total: {$sum: 1}
 }
+
+Empresas de TECNOLOGÍA por región
+
+Stage 1: Selecciona $match
 {
   MACROSECTOR: 'TECNOLOGIA'
 }
+
+
+
+SUMAR -Total de Activos por MACROSECTOR
+
+
 {
   activos_numero: {$toDouble: '$activos_limpio'}
 }
+
+2. SUMAR - Total de Pasivos por REGIÓN
 {
   pasivos_numero: {$toDouble: '$pasivos_limpio'}
 }
+
+
+PROMEDIAR - Promedio de CIIU por MACROSECTOR
 {
   _id: '$MACROSECTOR',
   promedio_ciiu: {$avg: '$ciiu_numero'},
   total_empresas: {$sum: 1}
 }
+
+5. PROMEDIAR - Promedio de Activos por REGIÓN
+
 {
   activos_numero: {$toDouble: '$activos_limpio'}
 }
+
+
+SUMA Y PROMEDIO por REGIÓN - Empresas de Pacífica
 {
   _id: '$CIUDAD_DOMICILIO',
   suma_activos: {$sum: '$activos_num'},
@@ -177,6 +223,7 @@ db.Regiones.deleteMany({ REGIÓN: "Costa Atlántica" })
 
 
 
+
 Consultas con Filtros Básicos
 
 // Filtrar empresas por REGIÓN
@@ -232,7 +279,74 @@ db.Finanzas.aggregate([
 
 
 
+ Consultas Avanzadas:
+
+ Unir Empresas con Finanzas
+
+db.Empresas.aggregate([
+  {
+    $lookup: {
+      from: "Finanzas",
+      localField: "NIT",
+      foreignField: "NIT",
+      as: "DatosFinancieros"
+    }
+  },
+  { $limit: 5 } // Para ver los primeros 5 resultados
+])
+
+ Empresas con Indicadores
+
+db.Empresas.aggregate([
+  {
+    $lookup: {
+      from: "Indicadores",
+      localField: "NIT",
+      foreignField: "NIT",
+      as: "IndicadoresEmpresa"
+    }
+  },
+  { $match: { "REGIÓN": "Bogotá - Cundinamarca" } }
+])
 
 
 
+Ranking de Empresas por Ingresos 
 
+db.Empresas.aggregate([
+  {
+    $lookup: {
+      from: "Finanzas",
+      localField: "NIT",
+      foreignField: "NIT",
+      as: "DatosFinancieros"
+    }
+  },
+  { $unwind: "$DatosFinancieros" },
+  { $sort: { "DatosFinancieros.INGRESOS_OPERACIONALES": -1 } },
+  { $limit: 10 }
+])
+
+
+Análisis por Región y Sector
+
+db.Empresas.aggregate([
+  {
+    $lookup: {
+      from: "Finanzas",
+      localField: "NIT",
+      foreignField: "NIT",
+      as: "DatosFinancieros"
+    }
+  },
+  { $unwind: "$DatosFinancieros" },
+  {
+    $group: {
+      _id: { region: "$REGIÓN", sector: "$MACROSECTOR" },
+      totalIngresos: { $sum: "$DatosFinancieros.INGRESOS_OPERACIONALES" },
+      promedioActivos: { $avg: "$DatosFinancieros.TOTAL_ACTIVOS" },
+      empresas: { $sum: 1 }
+    }
+  },
+  { $sort: { totalIngresos: -1 } }
+])
